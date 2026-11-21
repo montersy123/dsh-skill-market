@@ -6,8 +6,9 @@ node_modules/
 #   scripts/dev/reactsmoke/  the scratch jsdom + React install the render harness runs against
 #   scripts/dist/            the tarball `npm run install:plugin` builds and installs
 # They are megabytes of other people's code, none of it ours to publish, and all of it reproducible.
-scripts/dev/asar-out/
-scripts/dev/reactsmoke/
+# scripts/dev/asar-out/
+# scripts/dev/reactsmoke/
+scripts/dev/
 scripts/dist/
 *.tgz
 
@@ -21,6 +22,11 @@ data/
 .commit-message
 commit-msg.txt
 COMMIT_EDITMSG
+
+# Diagram scratch. `archify` writes a self-contained HTML next to its .json spec, its
+# delivery/finalize receipts and a browser-check screenshot; the HTML alone is ~840 KB of
+# inlined renderer, and every file is regenerated from the spec, so none of it belongs in git.
+.archify/
 
 # Editor and OS noise
 .DS_Store
