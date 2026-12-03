@@ -4,6 +4,8 @@
  * The guard was written for a real defect: a translation edit left `header.sm-topbar` unclosed, so
  * `div.sm-viewbar` became its child. The page misaligned while every existing assertion passed, because they
  * all ask whether an element is inside the right parent and none asks whether it is outside the wrong one.
+ * The two bars have since been merged into one `header.sm-viewbar`, so the defect this exercises is the
+ * surviving shape of the same mistake: a landmark that ends up inside the row above it.
  *
  * The first two attempts at this self-test mutated the real bundle to plant the defect, and both got the
  * parenthesis surgery wrong and rewrote the file. A check that breaks the thing it checks is not worth
@@ -51,20 +53,19 @@ const expect = (condition, label) => {
 
 /**
  * Build a panel-shaped DOM and return the landmark verdict for it.
- * @param {boolean} nestViewBarInHeader - Whether to reproduce the defect.
+ * @param {boolean} nestFixedInViewBar - Whether to reproduce the defect.
  * @param {boolean} dropStatusBar - Whether to omit a landmark entirely.
  * @returns {{ ok: boolean, entries: object[] }} Guard verdict.
  */
-function verdictFor(nestViewBarInHeader, dropStatusBar = false) {
-  const viewbar = "<div class='sm-viewbar'></div>"
+function verdictFor(nestFixedInViewBar, dropStatusBar = false) {
+  const fixed = "<div class='sm-fixed'></div>"
   const statusbar = dropStatusBar ? '' : "<div class='sm-statusbar'></div>"
-  const body = nestViewBarInHeader
-    ? `<header class='sm-topbar'><div class='sm-topbar-actions'></div>${viewbar}</header>`
-    : `<header class='sm-topbar'><div class='sm-topbar-actions'></div></header>${viewbar}`
+  const row = nestFixedInViewBar
+    ? `<header class='sm-viewbar'><div class='sm-topbar-actions'></div>${fixed}</header>`
+    : `<header class='sm-viewbar'><div class='sm-topbar-actions'></div></header>${fixed}`
   const dom = new JSDOM(`<!doctype html><html><body>
     <div data-skill-market-panel="skill-market">
-      ${body}
-      <div class='sm-fixed'></div>
+      ${row}
       <main class='sm-content'></main>
       ${statusbar}
     </div>
@@ -74,18 +75,18 @@ function verdictFor(nestViewBarInHeader, dropStatusBar = false) {
 
 console.log('  the healthy structure:')
 const healthy = verdictFor(false)
-expect(healthy.ok === true, 'all five landmarks are direct children of the panel root')
+expect(healthy.ok === true, 'all four landmarks are direct children of the panel root')
 expect(healthy.entries.every((entry) => entry.found), 'every landmark is found')
-expect(healthy.entries.filter((entry) => entry.directChildOfRoot).length === 5, 'exactly five landmarks are direct children')
+expect(healthy.entries.filter((entry) => entry.directChildOfRoot).length === 4, 'exactly four landmarks are direct children')
 
 console.log('')
-console.log('  the real defect — the view bar nested inside header.sm-topbar:')
+console.log('  the real defect — the fixed head nested inside header.sm-viewbar:')
 const broken = verdictFor(true)
 expect(broken.ok === false, 'the guard rejects the misaligned structure')
-const viewbar = broken.entries.find((entry) => entry.className === 'sm-viewbar')
-expect(viewbar.found === true, 'the view bar is still found — it is misplaced, not missing')
-expect(viewbar.directChildOfRoot === false, 'the view bar is reported as not a direct child')
-expect(viewbar.parentChain.includes('sm-topbar'), `the parent chain names the wrong parent (${viewbar.parentChain})`)
+const fixedEntry = broken.entries.find((entry) => entry.className === 'sm-fixed')
+expect(fixedEntry.found === true, 'the fixed head is still found — it is misplaced, not missing')
+expect(fixedEntry.directChildOfRoot === false, 'the fixed head is reported as not a direct child')
+expect(fixedEntry.parentChain.includes('sm-viewbar'), `the parent chain names the wrong parent (${fixedEntry.parentChain})`)
 
 console.log('')
 console.log('  a landmark that is absent entirely:')

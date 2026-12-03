@@ -58,13 +58,15 @@ const report = JSON.parse(raw.slice(start))
  */
 const assertions = [
   ['the panel mounted', () => report.counts?.cards > 0],
-  ['the five landmarks are direct children of the panel root', () => report.landmarkOrderOk === true],
+  ['the four landmarks are direct children of the panel root', () => report.landmarkOrderOk === true],
   ['no landmark is nested inside another', () => (report.landmarkOrder ?? []).every((entry) => entry.found && entry.directChildOfRoot)],
   ['the card list scrolls, not the page', () => report.structure?.contentIsScrollable === true],
   ['the page head stays in the fixed region', () => report.structure?.headInFixed === true],
   ['the category chips stay in the fixed region', () => report.structure?.chipsInFixed === true],
   ['the card grid is inside the scrolling body', () => report.structure?.gridInContent === true],
-  ['the top bar is outside the scrolling body', () => report.structure?.topbarOutsideContent === true],
+  ['the top row is outside the scrolling body', () => report.structure?.viewbarOutsideContent === true],
+  ['the tabs and the actions share that one row', () => report.structure?.tabsInViewbar === true && report.structure?.actionsInViewbar === true],
+  ['there is no separate top bar above the tabs', () => report.structure?.noSeparateTopbar === true],
   ['no element is wider than the viewport', () => (report.overflowCandidates ?? []).length === 0],
   ['the card statistics row carries no words', () => report.cardStatsAreIconOnly === true],
   ['the card statistics row has both figures as icons', () => (report.cardStats ?? []).every((row) => row.icons.includes('i-download') && row.icons.includes('i-bookmark'))],

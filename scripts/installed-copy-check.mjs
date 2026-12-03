@@ -107,14 +107,14 @@ const checks = [
   ['overview has no files-tab hint', (host, client) => client.includes('技能正文在') === false],
   ['file preview splits frontmatter', (host, client) => client.includes('function MarkdownFile')],
   ['the view bar precedes the scroll body', (host, client) => {
-    const viewbarAt = client.indexOf("h('div', { className: 'sm-viewbar' }")
+    const viewbarAt = client.indexOf("h('header', { className: 'sm-viewbar' }")
     const contentAt = client.indexOf("h('main', { className: 'sm-content'")
     return viewbarAt > 0 && contentAt > 0 && viewbarAt < contentAt
   }],
-  // The structural defect itself — `div.sm-viewbar` nested inside `header.sm-topbar` — is asserted on the
-  // rendered DOM by render-panel's `landmarkOrder`, and that guard has its own self-test against synthetic
-  // DOMs. A source-text brace count was tried here and got the arithmetic wrong, which is exactly why the
-  // rendered tree is the right place for this claim.
+  // The tabs and the actions share that one row, so the structural claim is no longer "the view bar is a
+  // sibling of the top bar" but "both live inside the view bar". Asserted on the rendered DOM by
+  // render-panel's `landmarkOrder` / `structure` probes, which have their own self-test against synthetic
+  // DOMs; a source-text brace count was tried here once and got the arithmetic wrong.
   // The panel must be translated through one entry point, and the dictionaries must be inside the bundle
   // because a client bundle cannot require a sibling file at runtime.
   ['client translates through one function', (host, client) => client.includes('function t(key, params)')],

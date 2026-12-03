@@ -1874,8 +1874,11 @@ const structure = {
   gridInContent: content?.querySelector('.sm-grid-cards') !== null && content?.querySelector('.sm-grid-cards') !== undefined,
   headNotInContent: content?.querySelector('.sm-page-head') === null,
   chipsNotInContent: content?.querySelector('.sm-chips') === null,
-  topbarOutsideContent: host.querySelector('.sm-topbar')?.closest('.sm-content') === null,
   viewbarOutsideContent: host.querySelector('.sm-viewbar')?.closest('.sm-content') === null,
+  // One row carries both: the tabs are the navigation, the actions sit at its right end.
+  tabsInViewbar: host.querySelector('.sm-viewbar .sm-viewtabs[role="tablist"]') !== null,
+  actionsInViewbar: host.querySelector('.sm-viewbar .sm-topbar-actions') !== null,
+  noSeparateTopbar: host.querySelector('.sm-topbar') === null,
   contentIsScrollable: styleText.includes('.sm-content { flex: 1; min-height: 0; overflow-y: auto'),
   fixedIsStatic: /\.sm-fixed \{[^}]*flex: 0 0 auto/.test(styleText),
 }
@@ -1981,6 +1984,10 @@ const domOutline = host.children.length === 0
  * element is inside the right parent, and none of them asks whether it is *outside* the wrong one. Order and
  * parentage are therefore checked here as a single fact.
  *
+ * The top bar and the view bar have since been merged into one row, so the landmark list is four long
+ * rather than five; the defect the guard was written for is now "the fixed head or the scroll body ended up
+ * inside the tab row", which the same direct-child rule catches.
+ *
  * Exported so `landmark-guard-selftest.mjs` can exercise it against synthetic DOMs. Verifying it by mutating
  * this source file was tried and abandoned: a hand-written balanced mutation is easy to get wrong, and each
  * attempt rewrote the real client bundle.
@@ -1990,8 +1997,7 @@ const domOutline = host.children.length === 0
  */
 export function landmarkOrderOf(root) {
   const entries = [
-    ['header', 'sm-topbar'],
-    ['div', 'sm-viewbar'],
+    ['header', 'sm-viewbar'],
     ['div', 'sm-fixed'],
     ['main', 'sm-content'],
     ['div', 'sm-statusbar'],

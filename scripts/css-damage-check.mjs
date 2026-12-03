@@ -83,9 +83,9 @@ if (depth !== 0) problems.push(`the stylesheet is unbalanced by ${String(depth)}
 // 4. The layout rules the panel depends on must still be present. These are the selectors the render
 //    harness asserts structurally, so a lost rule shows here and as misalignment in the browser.
 const required = [
-  '.sm-grid-cards', '.sm-card', '.sm-fixed', '.sm-content', '.sm-viewbar', '.sm-viewtab',
+  '.sm-grid-cards', '.sm-card', '.sm-fixed', '.sm-content', '.sm-viewbar', '.sm-viewtabs', '.sm-viewtab',
   '.sm-inspector', '.sm-insp-head', '.sm-insp-body', '.sm-tabs', '.sm-list', '.sm-list-row',
-  '.sm-topbar', '.sm-search', '.sm-chips', '.sm-chip', '.sm-statusbar', '.sm-dropzone',
+  '.sm-topbar-actions', '.sm-search', '.sm-chips', '.sm-chip', '.sm-statusbar', '.sm-dropzone',
   '.sm-stat-strip', '.sm-loadmore', '.sm-badge', '.sm-btn',
 ]
 const missing = required.filter((selector) => css.includes(selector) === false)
